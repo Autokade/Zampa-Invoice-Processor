@@ -305,12 +305,17 @@ def main():
         (INVOICES / inv["file"]).write_bytes(make_scan(pdf) if inv.get("scan") else pdf)
         before_tax, tax, _, total = totals(inv)
         v = VENDOR[inv["vendor"]]
+        # The bundled invoice prints only the total and the tax, so the rest stays blank.
+        bundled = inv["layout"] == "bundled"
+        lines = [dict(description=name, quantity=q, unit_price=None if bundled else p,
+                      amount=f"{total if bundled else D(q * p):.2f}") for name, _, q, p in inv["lines"]]
         answers.append({
             "file": inv["file"], "case": inv["case"], "expected_decision": inv["expected"],
             "suggested_po": inv.get("suggested_po"), "duplicate_of": inv.get("duplicate_of"),
             "should_read": {
                 "vendor_name": v["name"], "vendor_gstin": v["gstin"], "invoice_number": inv["number"],
-                "invoice_date": inv["date"], "po_number": inv["po"], "before_tax": f"{before_tax:.2f}",
+                "invoice_date": inv["date"], "po_number": inv["po"], "lines": lines,
+                "before_tax": None if bundled else f"{before_tax:.2f}",
                 "tax": f"{tax:.2f}", "total": f"{total:.2f}", "bank_account": v["bank_account"]}})
     (DATA / "expected_results.json").write_text(json.dumps(answers, indent=2) + "\n", encoding="utf-8")
     print(f"Made {len(VENDORS)} vendors, {len(ORDERS)} orders and {len(INVOICE_LIST)} invoices in {DATA}")

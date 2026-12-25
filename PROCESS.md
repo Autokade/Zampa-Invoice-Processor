@@ -1,6 +1,6 @@
 # Invoice process map
 
-Written 25 December 2026. **Chinmay accepted these rules and edge cases.** The test data is made; the app is not built yet.
+Written 25 December 2026. **Chinmay accepted these rules and edge cases.** The test data and the rules are built. Reading PDFs and the screens are next.
 
 ## The main idea
 
@@ -45,7 +45,7 @@ An unreadable file or an exact duplicate stops the run early. Otherwise all the 
 
 ## Rules
 
-1. **Tolerance:** an order may be overbilled by up to 1% or ₹1,000, whichever is smaller. This applies to the order's running total, not to each invoice, so small extras cannot add up.
+1. **Tolerance:** an order may be overbilled by up to 1% or ₹1,000, whichever is smaller. This applies to the order's running total, not to each invoice, so small extras cannot add up. Prices that are higher than ordered use the same limit, so a part-delivery at the wrong price is caught too.
 2. **Quantity:** no tolerance. Billing for more units than are left always needs review.
 3. **Billing less than the order** is fine. It is treated as a part-delivery and the rest stays open.
 4. **Tax:** compare amounts before tax, because orders are stored before tax. Check the tax sum separately.
@@ -86,6 +86,9 @@ Two open orders from this vendor fit. PO-1051 (₹1,56,000) matches exactly, and
 - All amounts are in rupees and the vendors are Indian.
 - Each invoice belongs to one order.
 - We compare the invoice with the order only. We do not check whether the goods arrived; a real company often would.
+- If an invoice gives no quantities, the items cannot be checked, so a person looks at it, even when the order number is right.
+- A rejected invoice does not block its number, so a vendor can send a corrected one.
+- Vendors do not reuse invoice numbers. A vendor who restarts numbering each year would need the year checked too.
 - Only approved invoices count as billed. If a person approves a held invoice, the order balance is checked again first.
 - The tool recommends payment. It never moves money.
 - Invoices are uploaded by hand. In real life they would arrive by email.
