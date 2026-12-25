@@ -1,0 +1,15 @@
+# Private notes: never upload
+START_HERE.md
+
+# Keys and passwords
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Local data
+*.db
