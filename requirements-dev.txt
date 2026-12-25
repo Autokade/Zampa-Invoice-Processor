@@ -1,3 +1,4 @@
+-r requirements.txt
 pillow==13.0.0
 pymupdf==2.3
 pytest==9.2.0

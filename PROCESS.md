@@ -1,6 +1,6 @@
 # Invoice process map
 
-Written 25 December 2026. **Chinmay accepted these rules and edge cases.** The test data and the rules are built. Reading PDFs and the screens are next.
+Written 25 December 2026. **Chinmay accepted these rules and edge cases.** The rules and the PDF reading are built. The screens are next.
 
 ## The main idea
 
@@ -103,10 +103,17 @@ Two open orders from this vendor fit. PO-1051 (₹1,56,000) matches exactly, and
 
 | Part | Choice |
 |---|---|
-| Reads the invoice | Gemini 3.8 Flash, free tier |
+| Reads the invoice | Gemini 3.5 Flash-Lite, free tier. Gemini 3.6 Flash is the backup |
 | App and rules | Python with FastAPI, and a simple web page |
 | Saves past runs | Neon Postgres, free plan |
 | Hosting | Render, free plan |
+
+## Trusting what the AI reads
+
+- The AI is told to copy only what is printed. In testing it still worked out one amount that was not on the invoice.
+- So code checks it: if the PDF has text, any amount or number the AI gives that is not in that text is removed. A missing value then goes to a person.
+- A scan has no text to check against. There, the check that the sums add up is the main protection.
+- Gemini 3.8 Flash was the first choice, but in testing it took 87 seconds for one invoice and then more than 55. Flash-Lite usually took 2 to 13 seconds and read all seven correctly.
 
 ## Test data
 
