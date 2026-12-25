@@ -25,7 +25,12 @@ engine: sa.Engine
 
 def connect(url: str | None = None):
     global engine
-    engine = sa.create_engine(url or os.getenv("DATABASE_URL") or "sqlite:///local.db", pool_pre_ping=True)
+    url = url or os.getenv("DATABASE_URL") or "sqlite:///local.db"
+    for start in ("postgres://", "postgresql://"):     # tell SQLAlchemy which Postgres driver to use
+        if url.startswith(start):
+            url = "postgresql+psycopg://" + url[len(start):]
+    # pool_pre_ping: Neon sleeps when idle and drops connections, so test each one before using it.
+    engine = sa.create_engine(url, pool_pre_ping=True)
     meta.create_all(engine)
 
 

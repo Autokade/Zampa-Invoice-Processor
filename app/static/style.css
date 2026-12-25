@@ -138,3 +138,7 @@ dialog .actions { margin-top: 20px; justify-content: flex-end; }
   .orders { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 3s; } .bar i { transition: none; } }
+
+/* Sign in */
+.signin { max-width: 420px; padding-top: 12vh; }
+.signin .field { margin: 20px 0 14px; }

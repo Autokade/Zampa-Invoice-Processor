@@ -91,7 +91,7 @@ Two open orders from this vendor fit. PO-1051 (₹1,56,000) matches exactly, and
 - Vendors do not reuse invoice numbers. A vendor who restarts numbering each year would need the year checked too.
 - Only approved invoices count as billed. If a person approves a held invoice, the order balance is checked again first.
 - The tool recommends payment. It never moves money.
-- There is no login, so the app does not record who reviewed an invoice. A real one must.
+- Everyone shares one password, so the app does not record who reviewed an invoice. A real one must.
 - Invoices are uploaded by hand. In real life they would arrive by email.
 
 ## Decisions made

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Invoice desk</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="signin">
+    <form class="card" method="post" action="/login">
+      <h1>Invoice desk</h1>
+      <p class="soft">Enter the password you were given with the link.</p>
+      <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required autofocus></div>
+      <button class="primary">Sign in</button>
+      <p class="error" id="wrong" role="alert" hidden>That password is not right. Please try again.</p>
+    </form>
+  </main>
+  <script>document.getElementById("wrong").hidden = !location.search.includes("wrong");</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 """The web server. Start it from the project folder:  python -m uvicorn app.main:app --reload"""
 import json
+import os
 from contextlib import asynccontextmanager
-from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
@@ -10,24 +10,35 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app import db, reader, service
+from app.login import add_login
+from app.paths import STATIC
 
-HERE = Path(__file__).resolve().parent
 CASES = json.loads((service.DATA / "expected_results.json").read_text(encoding="utf-8"))
 
 
 @asynccontextmanager
 async def lifespan(_):
+    if os.getenv("RENDER"):      # online: refuse to start half set up
+        missing = [n for n in ("APP_PASSWORD", "DATABASE_URL", "GEMINI_API_KEY") if not os.getenv(n)]
+        if missing:
+            raise RuntimeError(f"Set these in Render first: {', '.join(missing)}")
     db.connect()
     service.close_interrupted_runs()
     yield
 
 
-app = FastAPI(title="Invoice desk", lifespan=lifespan)
+app = FastAPI(title="Invoice desk", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+add_login(app)
 
 
 @app.exception_handler(service.NotAllowed)
 def not_allowed(_: Request, problem: service.NotAllowed):
     return JSONResponse({"detail": str(problem)}, status_code=409)
+
+
+@app.get("/health")
+def health():
+    return {"ok": True}
 
 
 @app.get("/api/samples")
@@ -109,7 +120,7 @@ def reset():
 
 @app.get("/")
 def home():
-    return FileResponse(HERE / "static" / "index.html")
+    return FileResponse(STATIC / "index.html")
 
 
-app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+app.mount("/static", StaticFiles(directory=STATIC), name="static")

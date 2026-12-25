@@ -1,5 +1,6 @@
 """Tests for the whole app through its web address, with a stand-in for the AI and a temporary database."""
 import json
+import os
 import threading
 import time
 
@@ -14,8 +15,10 @@ from tests.test_reader import CASES, FIRST, Failure, ai, answer, pdf  # noqa: F4
 @pytest.fixture
 def web(ai, monkeypatch, tmp_path):  # noqa: F811
     monkeypatch.setattr(service, "PAUSE", 0)
-    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'test.db'}")
+    monkeypatch.setenv("DATABASE_URL", os.getenv("TEST_DATABASE_URL") or f"sqlite:///{tmp_path / 'test.db'}")
+    monkeypatch.setenv("APP_PASSWORD", "")
     with TestClient(app) as client:
+        db.clear()
         client.ai = ai
         yield client
         wait_for_all()
@@ -140,3 +143,28 @@ def test_pages_and_missing_things(web):
     assert web.get("/static/app.js").status_code == 200
     assert web.get("/api/runs/nope").status_code == web.get("/api/runs/nope/pdf").status_code == 404
     assert web.post("/api/samples/..%2Fvendors.csv/run").status_code == 404
+
+
+def test_password(web, monkeypatch):
+    monkeypatch.setenv("APP_PASSWORD", "chairs-café")
+    monkeypatch.setattr("time.sleep", lambda _: None)
+    assert web.get("/api/runs").status_code == web.post("/api/reset").status_code == 401
+    assert web.get("/static/app.js", follow_redirects=False).status_code == 303
+    assert "Password" in web.get("/").text
+    assert web.get("/health").status_code == 200
+    web.cookies.set("invoice_desk", "made-up")
+    assert web.get("/api/runs").status_code == 401
+    web.cookies.clear()
+    assert "wrong" in str(web.post("/login", data={"password": "no"}).url)
+    assert "Check an invoice" in web.post("/login", data={"password": " chairs-café "}).text
+    assert web.get("/api/runs").status_code == 200
+    monkeypatch.setenv("APP_PASSWORD", "changed")
+    assert web.get("/api/runs").status_code == 401
+
+
+def test_online_needs_all_settings(monkeypatch):
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setenv("DATABASE_URL", "")
+    with pytest.raises(RuntimeError, match="DATABASE_URL"):
+        with TestClient(app):
+            pass

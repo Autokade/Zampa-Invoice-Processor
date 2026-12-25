@@ -26,7 +26,9 @@ First make a file named `.env` containing `GEMINI_API_KEY=your-key`. Then open h
 | `app/service.py` | Takes an invoice through all nine stages, and handles review by a person |
 | `app/db.py` | Saves the history |
 | `app/main.py` | The web server |
+| `app/login.py` | The shared password, used online |
 | `app/static/` | The screens |
+| `render.yaml` | Hosting settings for Render |
 
 ## Test it
 
@@ -35,3 +37,13 @@ First make a file named `.env` containing `GEMINI_API_KEY=your-key`. Then open h
 - `python -m scripts.read_invoices`: the seven real PDFs through Gemini and the rules
 
 See [PROCESS.md](PROCESS.md) for the stages, rules, edge cases and assumptions.
+
+## Put it online
+
+`render.yaml` sets up a free Render web service. Render asks for three values, and the app refuses to start without them:
+
+- `GEMINI_API_KEY`: the Gemini key
+- `DATABASE_URL`: the connection string from a Neon Postgres database
+- `APP_PASSWORD`: the password people need to open the app
+
+On the free plan the app sleeps after 15 idle minutes and takes about a minute to wake.
