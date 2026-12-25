@@ -1,6 +1,6 @@
 # Invoice process map
 
-Written 25 December 2026. **Chinmay accepted these rules and edge cases.** The app works on a computer. Putting it online is next.
+Written 25 December 2026. **Chinmay accepted these rules and edge cases.** The app is built and online.
 
 ## The main idea
 

@@ -4,7 +4,7 @@ A web app that takes a supplier invoice (PDF), compares it with the purchase ord
 
 AI reads the invoice. Fixed rules make the decision.
 
-**Status:** the app works on your own computer. Putting it online is next.
+**Status:** the app works, both online and on your own computer. The online version needs a password.
 
 ## Try it
 
