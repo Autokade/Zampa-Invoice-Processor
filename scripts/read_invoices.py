@@ -20,7 +20,8 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 def read(case):
     start, model = time.perf_counter(), "no model"
     try:
-        result, model = read_invoice((DATA / "invoices" / case["file"]).read_bytes())
+        reading = read_invoice((DATA / "invoices" / case["file"]).read_bytes())
+        result, model = reading.invoice, reading.model
     except ReadProblem as problem:
         cause = problem.__cause__
         result = f"{problem} [{type(cause).__name__}: {str(cause)[:300]}]" if cause else str(problem)

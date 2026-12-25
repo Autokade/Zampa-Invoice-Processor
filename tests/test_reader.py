@@ -9,7 +9,7 @@ from pypdf import PdfReader, PdfWriter
 
 from app import reader
 from app.models import Invoice
-from app.reader import APIError, ReadProblem, check_pdf, read_invoice
+from app.reader import APIError, Reading, ReadProblem, check_pdf, read_invoice
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 CASES = json.loads((DATA / "expected_results.json").read_text(encoding="utf-8"))
@@ -49,28 +49,29 @@ def ai(monkeypatch):
 @pytest.mark.parametrize("case", range(7))
 def test_right_answers_pass_through_unchanged(ai, case):
     ai[FIRST] = answer(case)
-    assert read_invoice(pdf(case)) == (Invoice.from_dict(CASES[case]["should_read"]), FIRST)
+    assert read_invoice(pdf(case)) == Reading(Invoice.from_dict(CASES[case]["should_read"]), FIRST, [])
 
 
 def test_amount_worked_out_by_the_ai_is_removed(ai):
     ai[FIRST] = answer(4, before_tax="156000.00")
-    assert read_invoice(pdf(4))[0].before_tax is None
+    reading = read_invoice(pdf(4))
+    assert reading.invoice.before_tax is None and reading.removed == ["before_tax"]
 
 
 def test_invented_order_number_is_removed(ai):
     ai[FIRST] = answer(4, po_number="PO-1051")
-    assert read_invoice(pdf(4))[0].po_number is None
+    assert read_invoice(pdf(4)).invoice.po_number is None
 
 
 def test_scan_is_not_blanked(ai):
     ai[FIRST] = answer(6)
-    assert read_invoice(pdf(6))[0].total == D("200600")
+    assert read_invoice(pdf(6)).invoice.total == D("200600")
 
 
 @pytest.mark.parametrize("problem", [Failure(), Failure(429), Failure(503), "not json"])
 def test_backup_model_takes_over(ai, problem):
     ai.update({FIRST: problem, BACKUP: answer(0)})
-    assert read_invoice(pdf(0))[1] == BACKUP
+    assert read_invoice(pdf(0)).model == BACKUP
 
 
 @pytest.mark.parametrize("problem, words", [(Failure(), "slow or not reachable"), (Failure(429), "free AI limit"),

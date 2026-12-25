@@ -13,3 +13,6 @@ __pycache__/
 
 # Local data
 *.db
+
+# Local editor settings
+.claude/

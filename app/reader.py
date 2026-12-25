@@ -8,6 +8,7 @@ import io
 import logging
 import os
 import re
+from dataclasses import dataclass
 
 from dotenv import load_dotenv
 from google import genai
@@ -57,6 +58,13 @@ class ReadInvoice(BaseModel):
     bank_account: str | None = Field(description="Bank account number for payment")
 
 
+@dataclass
+class Reading:
+    invoice: Invoice
+    model: str            # which AI model read it
+    removed: list[str]    # values the AI gave that are not printed on the invoice
+
+
 class ReadProblem(Exception):
     """The invoice could not be read. The message is written for the user."""
 
@@ -80,23 +88,30 @@ def check_pdf(pdf: bytes) -> str:
     return text
 
 
-def blank_if_not_printed(read: ReadInvoice, text: str) -> ReadInvoice:
-    """Remove any value the AI gave that is not in the PDF's own text.
+def is_scan(text: str) -> bool:
+    return len(text.strip()) < 50
+
+
+def blank_if_not_printed(read: ReadInvoice, text: str) -> list[str]:
+    """Remove any value the AI gave that is not in the PDF's own text. Returns what was removed.
 
     Tax is left out because CGST and SGST are added together. A scan has no text, so it cannot
     be checked this way. The rules still check that its sums add up.
     """
-    if len(text.strip()) < 50:
-        return read
+    if is_scan(text):
+        return []
+    removed = []
     amounts = {money(n) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text)}
     letters = re.sub(r"[^A-Z0-9]", "", text.upper())
     for name in ("before_tax", "total"):
-        if money(getattr(read, name)) not in amounts:
+        if getattr(read, name) and money(getattr(read, name)) not in amounts:
             setattr(read, name, None)
+            removed.append(name)
     for name in ("vendor_gstin", "invoice_number", "po_number", "bank_account"):
         if re.sub(r"[^A-Z0-9]", "", (getattr(read, name) or "").upper()) not in letters:
             setattr(read, name, None)
-    return read
+            removed.append(name)
+    return removed
 
 
 def ask_ai(pdf: bytes, model: str) -> str:
@@ -120,15 +135,15 @@ def ask_ai(pdf: bytes, model: str) -> str:
     return answer.output_text or ""
 
 
-def read_invoice(pdf: bytes) -> tuple[Invoice, str]:
-    """Returns the invoice and the name of the model that read it."""
+def read_invoice(pdf: bytes) -> Reading:
     text = check_pdf(pdf)
     if not os.getenv("GEMINI_API_KEY"):
         raise ReadProblem("The Gemini API key is missing. Add GEMINI_API_KEY to the .env file.")
     for model in MODELS:
         try:
             read = ReadInvoice.model_validate_json(ask_ai(pdf, model))
-            return Invoice.from_dict(blank_if_not_printed(read, text).model_dump()), model
+            removed = blank_if_not_printed(read, text)
+            return Reading(Invoice.from_dict(read.model_dump()), model, removed)
         except (APIError, ValidationError) as error:
             problem = error
             code = getattr(error, "status_code", None)
