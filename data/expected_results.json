@@ -1,0 +1,128 @@
+[
+  {
+    "file": "01_normal.pdf",
+    "case": "Normal case: everything matches",
+    "expected_decision": "approve",
+    "suggested_po": null,
+    "duplicate_of": null,
+    "should_read": {
+      "vendor_name": "Sharma Office Furniture Private Limited",
+      "vendor_gstin": "29AASCS0000B1ZS",
+      "invoice_number": "SOF/26-27/0118",
+      "invoice_date": "2026-11-10",
+      "po_number": "PO-1042",
+      "before_tax": "200000.00",
+      "tax": "36000.00",
+      "total": "236000.00",
+      "bank_account": "001100220033"
+    }
+  },
+  {
+    "file": "02_split_a.pdf",
+    "case": "Split order, part 1: 60 of 100 chairs",
+    "expected_decision": "approve",
+    "suggested_po": null,
+    "duplicate_of": null,
+    "should_read": {
+      "vendor_name": "Sharma Office Furniture Private Limited",
+      "vendor_gstin": "29AASCS0000B1ZS",
+      "invoice_number": "SOF/26-27/0121",
+      "invoice_date": "2026-11-16",
+      "po_number": "PO-1043",
+      "before_tax": "120000.00",
+      "tax": "21600.00",
+      "total": "141600.00",
+      "bank_account": "001100220033"
+    }
+  },
+  {
+    "file": "03_split_b.pdf",
+    "case": "Split order, part 2: 90 of 100 chairs",
+    "expected_decision": "approve",
+    "suggested_po": null,
+    "duplicate_of": null,
+    "should_read": {
+      "vendor_name": "Sharma Office Furniture Private Limited",
+      "vendor_gstin": "29AASCS0000B1ZS",
+      "invoice_number": "SOF/26-27/0133",
+      "invoice_date": "2026-11-30",
+      "po_number": "PO-1043",
+      "before_tax": "60000.00",
+      "tax": "10800.00",
+      "total": "70800.00",
+      "bank_account": "001100220033"
+    }
+  },
+  {
+    "file": "04_split_c_over.pdf",
+    "case": "Split order, part 3: 110 of 100 chairs, so 10 too many",
+    "expected_decision": "needs_review",
+    "suggested_po": null,
+    "duplicate_of": null,
+    "should_read": {
+      "vendor_name": "Sharma Office Furniture Private Limited",
+      "vendor_gstin": "29AASCS0000B1ZS",
+      "invoice_number": "SOF/26-27/0147",
+      "invoice_date": "2026-12-14",
+      "po_number": "PO-1043",
+      "before_tax": "40000.00",
+      "tax": "7200.00",
+      "total": "47200.00",
+      "bank_account": "001100220033"
+    }
+  },
+  {
+    "file": "05_no_po_bundled.pdf",
+    "case": "No PO number, one bundled line, tax inside the total",
+    "expected_decision": "needs_review",
+    "suggested_po": "PO-1051",
+    "duplicate_of": null,
+    "should_read": {
+      "vendor_name": "Urban Nest Interiors LLP",
+      "vendor_gstin": "27AAUFU0000C1ZK",
+      "invoice_number": "UNI-2026-311",
+      "invoice_date": "2026-12-08",
+      "po_number": null,
+      "before_tax": "156000.00",
+      "tax": "28080.00",
+      "total": "184080.00",
+      "bank_account": "004400550066"
+    }
+  },
+  {
+    "file": "06_original.pdf",
+    "case": "Original bill, run before 07",
+    "expected_decision": "approve",
+    "suggested_po": null,
+    "duplicate_of": null,
+    "should_read": {
+      "vendor_name": "Kaveri IT Supplies Private Limited",
+      "vendor_gstin": "29AAKCK0000D1Z4",
+      "invoice_number": "INV-0042",
+      "invoice_date": "2026-12-02",
+      "po_number": "PO-1061",
+      "before_tax": "170000.00",
+      "tax": "30600.00",
+      "total": "200600.00",
+      "bank_account": "007700880099"
+    }
+  },
+  {
+    "file": "07_duplicate_scan.pdf",
+    "case": "Same bill again, as a scan with its number written differently",
+    "expected_decision": "reject",
+    "suggested_po": null,
+    "duplicate_of": "INV-0042",
+    "should_read": {
+      "vendor_name": "Kaveri IT Supplies Private Limited",
+      "vendor_gstin": "29AAKCK0000D1Z4",
+      "invoice_number": "INV 42",
+      "invoice_date": "2026-12-02",
+      "po_number": "PO-1061",
+      "before_tax": "170000.00",
+      "tax": "30600.00",
+      "total": "200600.00",
+      "bank_account": "007700880099"
+    }
+  }
+]

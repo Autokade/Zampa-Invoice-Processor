@@ -1,0 +1,10 @@
+po_number,line,description,quantity,unit_price
+PO-1031,1,Training table,8,12000
+PO-1031,2,Stacking chair,24,2500
+PO-1042,1,"Ergonomic office chair, mesh back",100,2000
+PO-1043,1,"Visitor chair, cushioned",100,2000
+PO-1051,1,"Meeting table, 8 seater",4,18000
+PO-1051,2,Meeting room chair,24,3500
+PO-1052,1,"Reception sofa, 3 seater",2,42000
+PO-1053,1,Workstation desk with storage,10,15500
+PO-1061,1,USB-C laptop docking station,40,8500

@@ -1,6 +1,6 @@
 # Invoice process map
 
-Written 25 December 2026. **Chinmay accepted these rules and edge cases.** Nothing is built yet.
+Written 25 December 2026. **Chinmay accepted these rules and edge cases.** The test data is made; the app is not built yet.
 
 ## The main idea
 
@@ -63,7 +63,7 @@ The invoice bills 100 chairs: ₹2,00,000 + 18% GST of ₹36,000 = ₹2,36,000. 
 
 ## Edge cases
 
-**1. The split order that goes over.** Three invoices arrive for PO-1042.
+**1. The split order that goes over.** Three invoices arrive for PO-1043, which is also for 100 chairs at ₹2,000 each.
 
 | Invoice | Chairs | Before tax | Total billed so far | Decision |
 |---|---|---|---|---|
@@ -73,9 +73,11 @@ The invoice bills 100 chairs: ₹2,00,000 + 18% GST of ₹36,000 = ₹2,36,000. 
 
 Invoice C looks fine alone. Only the history shows the problem.
 
-**2. No PO number, and one bundled line.** The invoice says only "Office furniture as agreed" and a total. The tool searches the vendor's open orders, ranks the ones that fit and explains why. A person confirms.
+**2. No PO number, and one bundled line.** The invoice says only "Office furniture as agreed" and a total. The tax is already inside the total, so the tool must take it out before comparing: ₹1,84,080 becomes ₹1,56,000.
 
-**3. The duplicate in disguise.** An invoice that was already approved comes back as a scan, with its number written `INV 42` instead of `INV-0042`. The tool sees that it is the same bill. **Reject.**
+Two open orders from this vendor fit. PO-1051 (₹1,56,000) matches exactly, and PO-1053 (₹1,55,000) is within tolerance. The tool ranks PO-1051 first and explains why. A person confirms. An older order for the same amount, PO-1031, is ignored because it is closed.
+
+**3. The duplicate in disguise.** An invoice that was already approved comes back as a scan, with its number written `INV 42` instead of `INV-0042`. The order still has room for it (20 of 40 units billed), so checking the balance alone would pay it twice. The duplicate check catches it. **Reject.**
 
 **4. Changed bank details (optional).** The order, amount and vendor all match, but the bank account is new. This is a common type of payment fraud. The tool holds the invoice and says to call the vendor on the phone number already on file, not the one on the invoice.
 
@@ -93,3 +95,21 @@ Invoice C looks fine alone. Only the history shows the problem.
 1. **Tolerance:** 1% or ₹1,000, whichever is smaller. It limits overpayment, at the cost of some extra manual checks.
 2. **Missing PO number:** a person always confirms, even if only one order fits. A wrong guess could pay against the wrong order.
 3. **Edge cases:** build 1 to 3 first. Add 4 only if they work well.
+
+## Tools
+
+| Part | Choice |
+|---|---|
+| Reads the invoice | Gemini 3.8 Flash, free tier |
+| App and rules | Python with FastAPI, and a simple web page |
+| Saves past runs | Neon Postgres, free plan |
+| Hosting | Render, free plan |
+
+## Test data
+
+All of it is made up. `python scripts/make_test_data.py` creates it again after `pip install -r requirements-dev.txt`.
+
+- `data/vendors.csv`: approved vendors, plus one that is not approved
+- `data/purchase_orders.csv` and `data/po_lines.csv`: the orders and their items
+- `data/invoices/`: seven invoice PDFs, run in number order
+- `data/expected_results.json`: the right answer for each invoice, used to test the app

@@ -1,0 +1,5 @@
+vendor_id,name,gstin,address,phone,bank_name,bank_account,ifsc,status
+V001,Sharma Office Furniture Private Limited,29AASCS0000B1ZS,"Plot 12, Sample Industrial Area, Peenya, Bengaluru 560058",+91 00000 00101,Demo Bank,001100220033,DEMO0000101,approved
+V002,Urban Nest Interiors LLP,27AAUFU0000C1ZK,"Unit 7, Sample Estate, Andheri East, Mumbai 400093",+91 00000 00102,Demo Bank,004400550066,DEMO0000102,approved
+V003,Kaveri IT Supplies Private Limited,29AAKCK0000D1Z4,"22, Sample Plaza, Jayanagar, Bengaluru 560041",+91 00000 00103,Demo Bank,007700880099,DEMO0000103,approved
+V004,Northline Logistics,29AANFN0000E1ZQ,"9, Sample Yard, Whitefield, Bengaluru 560066",+91 00000 00104,Demo Bank,002200330044,DEMO0000104,not_approved

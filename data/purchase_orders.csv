@@ -1,0 +1,8 @@
+po_number,vendor_id,po_date,status,description,total_before_tax
+PO-1031,V002,2026-07-06,closed,Training room furniture,156000
+PO-1042,V001,2026-10-26,open,"Office chairs, 3rd floor",200000
+PO-1043,V001,2026-10-28,open,"Visitor chairs, all floors",200000
+PO-1051,V002,2026-11-09,open,Meeting room furniture,156000
+PO-1052,V002,2026-11-12,open,Reception seating,84000
+PO-1053,V002,2026-11-16,open,Workstations,155000
+PO-1061,V003,2026-11-18,open,Laptop docking stations,340000
