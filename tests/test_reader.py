@@ -46,7 +46,7 @@ def ai(monkeypatch):
     return replies
 
 
-@pytest.mark.parametrize("case", range(7))
+@pytest.mark.parametrize("case", range(len(CASES)))
 def test_right_answers_pass_through_unchanged(ai, case):
     ai[FIRST] = answer(case)
     assert read_invoice(pdf(case)) == Reading(Invoice.from_dict(CASES[case]["should_read"]), FIRST, [])

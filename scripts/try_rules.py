@@ -1,4 +1,4 @@
-"""Run the seven test invoices through the rules and print what happens.
+"""Run the eight test invoices through the rules and print what happens.
 
 This skips reading the PDFs: it uses the correct answers from expected_results.json.
 

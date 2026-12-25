@@ -46,8 +46,8 @@ def order(web, po):
     return next(o for o in web.get("/api/orders").json() if o["po_number"] == po)
 
 
-def test_seven_invoices_and_the_history(web):
-    results = [run(web, i) for i in range(7)]
+def test_all_invoices_and_the_history(web):
+    results = [run(web, i) for i in range(len(CASES))]
     assert [r["decision"] for r in results] == [c["expected_decision"] for c in CASES]
     assert all(len(r["stages"]) == 9 and r["stages"][-1]["status"] == "pass" for r in results)
     assert [s["status"] for s in results[6]["stages"][5:7]] == ["skipped", "skipped"]

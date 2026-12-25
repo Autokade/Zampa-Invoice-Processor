@@ -125,6 +125,11 @@ INVOICE_LIST = [
     dict(file="07_duplicate_scan.pdf", vendor="V003", number="INV 42", date="2026-12-02", po="PO-1061",
          lines=[(DOCK, "8471", 20, 8500)], layout="modern", scan=True, expected="reject",
          duplicate_of="INV-0042", case="Same bill again, as a scan with its number written differently"),
+    # Everything fits what is left on PO-1061. Only the bank details and the phone number are not the vendor's.
+    dict(file="08_changed_bank.pdf", vendor="V003", number="INV-0057", date="2026-12-18", po="PO-1061",
+         lines=[(DOCK, "8471", 20, 8500)], layout="modern", expected="needs_review",
+         printed=dict(bank_name="Sample Bank", bank_account="009911223344", ifsc="SMPL0000999", phone="+91 00000 00999"),
+         case="Everything matches, but the bank account is not the one on file"),
 ]
 
 
@@ -255,11 +260,16 @@ def draw_bundled(c, inv, v):
 LAYOUTS = {"classic": draw_classic, "modern": draw_modern, "bundled": draw_bundled}
 
 
+def printed_vendor(inv):
+    """The vendor's details as they appear on this invoice, which may not be the ones on file."""
+    return VENDOR[inv["vendor"]] | inv.get("printed", {})
+
+
 def make_pdf(inv) -> bytes:
     buffer = io.BytesIO()
     c = canvas.Canvas(buffer, pagesize=A4, invariant=1)
     c.setTitle("Invoice " + inv["number"])
-    LAYOUTS[inv["layout"]](c, inv, VENDOR[inv["vendor"]])
+    LAYOUTS[inv["layout"]](c, inv, printed_vendor(inv))
     c.save()
     return buffer.getvalue()
 
@@ -304,7 +314,7 @@ def main():
         pdf = make_pdf(inv)
         (INVOICES / inv["file"]).write_bytes(make_scan(pdf) if inv.get("scan") else pdf)
         before_tax, tax, _, total = totals(inv)
-        v = VENDOR[inv["vendor"]]
+        v = printed_vendor(inv)
         # The bundled invoice prints only the total and the tax, so the rest stays blank.
         bundled = inv["layout"] == "bundled"
         lines = [dict(description=name, quantity=q, unit_price=None if bundled else p,

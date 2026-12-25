@@ -1,7 +1,7 @@
 """Read the test PDFs with the AI, compare with the right answers, then run the rules.
 
 Uses one AI request per invoice. Run from the project folder:
-    python -m scripts.read_invoices            all seven
+    python -m scripts.read_invoices            all eight
     python -m scripts.read_invoices 07         only files starting with 07
 """
 import json

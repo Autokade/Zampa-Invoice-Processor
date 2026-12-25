@@ -15,7 +15,7 @@ pip install -r requirements-dev.txt
 python -m uvicorn app.main:app
 ```
 
-First make a file named `.env` containing `GEMINI_API_KEY=your-key`. Then open http://localhost:8000 and run the seven test invoices in order.
+First make a file named `.env` containing `GEMINI_API_KEY=your-key`. Then open http://localhost:8000 and run the eight test invoices in order.
 
 ## Where things are
 
@@ -33,8 +33,8 @@ First make a file named `.env` containing `GEMINI_API_KEY=your-key`. Then open h
 ## Test it
 
 - `python -m pytest`: all the automatic tests. Free, and needs no key
-- `python -m scripts.try_rules`: the seven invoices through the rules only
-- `python -m scripts.read_invoices`: the seven real PDFs through Gemini and the rules
+- `python -m scripts.try_rules`: the eight invoices through the rules only
+- `python -m scripts.read_invoices`: the eight real PDFs through Gemini and the rules
 
 See [PROCESS.md](PROCESS.md) for the stages, rules, edge cases and assumptions.
 

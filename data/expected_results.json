@@ -180,5 +180,31 @@
       "total": "200600.00",
       "bank_account": "007700880099"
     }
+  },
+  {
+    "file": "08_changed_bank.pdf",
+    "case": "Everything matches, but the bank account is not the one on file",
+    "expected_decision": "needs_review",
+    "suggested_po": null,
+    "duplicate_of": null,
+    "should_read": {
+      "vendor_name": "Kaveri IT Supplies Private Limited",
+      "vendor_gstin": "29AAKCK0000D1Z4",
+      "invoice_number": "INV-0057",
+      "invoice_date": "2026-12-18",
+      "po_number": "PO-1061",
+      "lines": [
+        {
+          "description": "USB-C laptop docking station",
+          "quantity": 20,
+          "unit_price": 8500,
+          "amount": "170000.00"
+        }
+      ],
+      "before_tax": "170000.00",
+      "tax": "30600.00",
+      "total": "200600.00",
+      "bank_account": "009911223344"
+    }
   }
 ]

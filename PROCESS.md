@@ -79,7 +79,9 @@ Two open orders from this vendor fit. PO-1051 (₹1,56,000) matches exactly, and
 
 **3. The duplicate in disguise.** An invoice that was already approved comes back as a scan, with its number written `INV 42` instead of `INV-0042`. The order still has room for it (20 of 40 units billed), so checking the balance alone would pay it twice. The duplicate check catches it. **Reject.**
 
-**4. Changed bank details (optional).** The order, amount and vendor all match, but the bank account is new. This is a common type of payment fraud. The tool holds the invoice and says to call the vendor on the phone number already on file, not the one on the invoice.
+**4. Changed bank details.** `INV-0057` bills the 20 docking stations still left on PO-1061. The vendor, tax number, order, quantity and price all match, but the bank account is not the one on file. This is a common type of payment fraud. **Needs review.**
+
+The phone number on this invoice is different too, because a fraudster wants the checker to call them. So the tool says to call the number already on file, not the one on the invoice.
 
 ## Assumptions
 
@@ -98,7 +100,7 @@ Two open orders from this vendor fit. PO-1051 (₹1,56,000) matches exactly, and
 
 1. **Tolerance:** 1% or ₹1,000, whichever is smaller. It limits overpayment, at the cost of some extra manual checks.
 2. **Missing PO number:** a person always confirms, even if only one order fits. A wrong guess could pay against the wrong order.
-3. **Edge cases:** build 1 to 3 first. Add 4 only if they work well.
+3. **Edge cases:** build 1 to 3 first. Add 4 only if they work well. They did, so 4 was added.
 
 ## Tools
 
@@ -131,5 +133,5 @@ All of it is made up. `python scripts/make_test_data.py` creates it again after 
 
 - `data/vendors.csv`: approved vendors, plus one that is not approved
 - `data/purchase_orders.csv` and `data/po_lines.csv`: the orders and their items
-- `data/invoices/`: seven invoice PDFs, run in number order
+- `data/invoices/`: eight invoice PDFs, run in number order
 - `data/expected_results.json`: the right answer for each invoice, used to test the app

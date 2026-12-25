@@ -1,4 +1,4 @@
-"""One test for each rule in PROCESS.md, plus the seven test invoices run in order."""
+"""One test for each rule in PROCESS.md, plus the eight test invoices run in order."""
 import json
 from decimal import Decimal as D
 from pathlib import Path
@@ -38,7 +38,7 @@ def said(run):
     return " ".join(f.message for f in run.reasons)
 
 
-def test_seven_invoices_in_order(books):
+def test_all_invoices_in_order(books):
     for case in CASES:
         run = receive(books, Invoice.from_dict(case["should_read"]))
         assert run.decision == case["expected_decision"], case["file"]
@@ -168,6 +168,13 @@ def test_item_that_was_not_ordered(books):
 
 
 # Rule 9 and the vendor list.
+def test_changed_bank_invoice_is_held_only_for_the_bank_account(books):
+    receive(books, Invoice.from_dict(CASES[5]["should_read"]))
+    run = receive(books, Invoice.from_dict(CASES[7]["should_read"]))
+    assert run.decision == "needs_review" and len(run.reasons) == 1
+    assert "bank account" in said(run) and "00103" in run.reasons[0].next_step  # the number on file
+
+
 def test_changed_bank_account(books):
     run = check_invoice(bill(bank_account="123456"), books)
     assert run.decision == "needs_review" and "bank account" in said(run)
